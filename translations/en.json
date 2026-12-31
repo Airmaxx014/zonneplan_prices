@@ -1,1 +1,24 @@
-
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "now": "Now",
+    "no_data": "No price data",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "average": "Average",
+    "waiting": "Waiting for forecast..."
+  },
+  "app": {
+    "name": "Zonneplan energy prices",
+    "summary": "Current and forecast electricity prices.",
+    "tile_prices": "Energy prices",
+    "period": "Chart period",
+    "period_24": "24 hours",
+    "period_48": "48 hours",
+    "show_current": "Show current price",
+    "show_stats": "Show minimum and maximum",
+    "show_average": "Show average"
+  }
+}
