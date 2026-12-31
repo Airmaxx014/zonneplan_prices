@@ -1,0 +1,57 @@
+
+id: zonneplan_prices
+version: 0.1.0
+api: "0.39"
+icon: chart-bar
+maintainer: your-github-name
+license: MIT
+stage: beta
+topics: [energy, money]
+
+requires:
+  esphome: 2026.6.2
+
+boards: any
+flash_kb: 16
+
+tiles:
+  - id: prices
+    name: tile_prices
+    icon: chart-bar
+    sizes:
+      min: 1x1
+      max: 8x8
+      full: true
+    memory: 8192
+    domains: [sensor]
+    has_attributes: [forecast]
+    fields:
+      forecast_times:
+        path: "forecast[*].datetime"
+        as: epoch
+        tz: Europe/Amsterdam
+      forecast_prices:
+        path: "forecast[*].electricity_price"
+        as: numbers
+    options:
+      - id: period
+        kind: choice
+        label: period
+        default: "48"
+        choices:
+          - value: "24"
+            label: period_24
+          - value: "48"
+            label: period_48
+      - id: show_current
+        kind: toggle
+        label: show_current
+        default: true
+      - id: show_stats
+        kind: toggle
+        label: show_stats
+        default: true
+      - id: show_average
+        kind: toggle
+        label: show_average
+        default: true
