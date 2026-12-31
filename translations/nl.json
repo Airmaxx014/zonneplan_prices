@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "name": "Nederlands"
+  },
+  "screen": {
+    "now": "Nu",
+    "no_data": "Geen prijsgegevens",
+    "minimum": "Minimum",
+    "maximum": "Maximum",
+    "average": "Gemiddeld",
+    "waiting": "Wachten op forecast..."
+  },
+  "app": {
+    "name": "Zonneplan energieprijzen",
+    "summary": "Bekijk de actuele en verwachte elektriciteitsprijzen.",
+    "tile_prices": "Energieprijzen",
+    "period": "Grafiekperiode",
+    "period_24": "24 uur",
+    "period_48": "48 uur",
+    "show_current": "Huidige prijs tonen",
+    "show_stats": "Minimum en maximum tonen",
+    "show_average": "Gemiddelde tonen"
+  }
+}
