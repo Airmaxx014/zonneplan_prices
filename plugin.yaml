@@ -1,2 +1,3 @@
 # What a screen gets when it takes this plugin: the component.
-zoneplan_prices:
+zonneplan_prices:
+  id: zonneplan_prices_component
