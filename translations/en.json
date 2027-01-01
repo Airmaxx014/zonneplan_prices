@@ -8,7 +8,8 @@
     "minimum": "Minimum",
     "maximum": "Maximum",
     "average": "Average",
-    "waiting": "Waiting for forecast..."
+    "waiting": "Waiting for forecast...",
+    "title": "Zonneplan"
   },
   "app": {
     "name": "Zonneplan energy prices",
