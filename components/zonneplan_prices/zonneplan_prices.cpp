@@ -25,10 +25,10 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   show_stats_ = c.options["show_stats"] | true;
   show_average_ = c.options["show_average"] | true;
 
-  title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, tessera::theme::INK);
-  current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, tessera::theme::INK);
-  stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, tessera::theme::MUTED);
-  average_ = tessera::ui::label(c.parent, tessera::Font::BODY, tessera::theme::MUTED);
+  title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, lv_color_hex(0x202020));
+  current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, lv_color_hex(0x202020));
+  stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, lv_color_hex(0x808080));
+  average_ = tessera::ui::label(c.parent, tessera::Font::BODY, lv_color_hex(0x808080));
 
   tessera::ui::set_text(title_, plugin_->text("title"));
   lv_obj_set_pos(title_, 0, 0);
@@ -51,7 +51,7 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
 
   now_marker_ = lv_obj_create(chart_);
   lv_obj_remove_style_all(now_marker_);
-  lv_obj_set_style_bg_color(now_marker_, tessera::ui::color(tessera::theme::ACCENT), 0);
+  lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
   lv_obj_set_style_bg_opa(now_marker_, LV_OPA_COVER, 0);
   lv_obj_set_size(now_marker_, 2, chart_height_);
   lv_obj_add_flag(now_marker_, LV_OBJ_FLAG_HIDDEN);
@@ -225,12 +225,12 @@ void ZonneplanTile::on_tick(uint32_t epoch) {
 }
 
 void ZonneplanTile::on_theme() {
-  tessera::ui::set_color(title_, tessera::theme::INK);
-  tessera::ui::set_color(current_, tessera::theme::INK);
-  tessera::ui::set_color(stats_, tessera::theme::MUTED);
-  tessera::ui::set_color(average_, tessera::theme::MUTED);
+  tessera::ui::set_color(title_, lv_color_hex(0x202020));
+  tessera::ui::set_color(current_, lv_color_hex(0x202020));
+  tessera::ui::set_color(stats_, lv_color_hex(0x808080));
+  tessera::ui::set_color(average_, lv_color_hex(0x808080));
   if (now_marker_) {
-    lv_obj_set_style_bg_color(now_marker_, tessera::ui::color(tessera::theme::ACCENT), 0);
+    lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
   }
   update_chart();
   update_labels();
