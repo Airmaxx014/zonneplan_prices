@@ -225,10 +225,10 @@ void ZonneplanTile::on_tick(uint32_t epoch) {
 }
 
 void ZonneplanTile::on_theme() {
-  tessera::ui::set_color(title_, lv_color_hex(0x202020));
-  tessera::ui::set_color(current_, lv_color_hex(0x202020));
-  tessera::ui::set_color(stats_, lv_color_hex(0x808080));
-  tessera::ui::set_color(average_, lv_color_hex(0x808080));
+  if (title_) lv_obj_set_style_text_color(title_, lv_color_hex(0x202020), 0);
+  if (current_) lv_obj_set_style_text_color(current_, lv_color_hex(0x202020), 0);
+  if (stats_) lv_obj_set_style_text_color(stats_, lv_color_hex(0x808080), 0);
+  if (average_) lv_obj_set_style_text_color(average_, lv_color_hex(0x808080), 0);
   if (now_marker_) {
     lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
   }
