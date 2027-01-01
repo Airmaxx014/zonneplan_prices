@@ -11,9 +11,11 @@ static constexpr const char *TAG = "zonneplan_prices";
 
 void ZonneplanPrices::setup() {
   add_tile("prices", [this]() -> tessera::Tile * {
-    return new ZonneplanTile();
+    return new ZonneplanTile(this);
   });
 }
+
+ZonneplanTile::ZonneplanTile(const tessera::Plugin *plugin) : plugin_(plugin) {}
 
 void ZonneplanTile::create(const tessera::TileContext &c) {
   const char *period = c.options["period"] | "48";
@@ -28,7 +30,7 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, tessera::theme::MUTED);
   average_ = tessera::ui::label(c.parent, tessera::Font::BODY, tessera::theme::MUTED);
 
-  tessera::ui::set_text(title_, "Zonneplan");
+  tessera::ui::set_text(title_, plugin_->text("title"));
   lv_obj_set_pos(title_, 0, 0);
   lv_obj_set_width(title_, c.width);
   lv_obj_set_pos(current_, 0, 35);
@@ -49,7 +51,7 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
 
   now_marker_ = lv_obj_create(chart_);
   lv_obj_remove_style_all(now_marker_);
-  lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
+  lv_obj_set_style_bg_color(now_marker_, tessera::ui::color(tessera::theme::ACCENT), 0);
   lv_obj_set_style_bg_opa(now_marker_, LV_OPA_COVER, 0);
   lv_obj_set_size(now_marker_, 2, chart_height_);
   lv_obj_add_flag(now_marker_, LV_OBJ_FLAG_HIDDEN);
@@ -177,7 +179,7 @@ void ZonneplanTile::update_chart() {
 
 void ZonneplanTile::update_labels() {
   if (count_ == 0) {
-    tessera::ui::set_text(current_, "Geen forecast");
+    tessera::ui::set_text(current_, plugin_->text("no_data"));
     tessera::ui::set_text(stats_, "");
     tessera::ui::set_text(average_, "");
     return;
@@ -185,21 +187,21 @@ void ZonneplanTile::update_labels() {
 
   char buffer[96];
   if (show_current_ && std::isfinite(current_price_)) {
-    std::snprintf(buffer, sizeof(buffer), "Nu: EUR %.3f/kWh", current_price_);
+    std::snprintf(buffer, sizeof(buffer), "%s: EUR %.3f/kWh", plugin_->text("now"), current_price_);
     tessera::ui::set_text(current_, buffer);
   } else {
     tessera::ui::set_text(current_, "");
   }
 
   if (show_stats_ && std::isfinite(minimum_) && std::isfinite(maximum_)) {
-    std::snprintf(buffer, sizeof(buffer), "Min: %.3f   Max: %.3f", minimum_, maximum_);
+    std::snprintf(buffer, sizeof(buffer), "%s: %.3f   %s: %.3f", plugin_->text("minimum"), minimum_, plugin_->text("maximum"), maximum_);
     tessera::ui::set_text(stats_, buffer);
   } else {
     tessera::ui::set_text(stats_, "");
   }
 
   if (show_average_) {
-    std::snprintf(buffer, sizeof(buffer), "Gemiddeld: %.3f EUR/kWh", average_price_);
+    std::snprintf(buffer, sizeof(buffer), "%s: %.3f EUR/kWh", plugin_->text("average"), average_price_);
     tessera::ui::set_text(average_, buffer);
   } else {
     tessera::ui::set_text(average_, "");
@@ -223,7 +225,16 @@ void ZonneplanTile::on_tick(uint32_t epoch) {
 }
 
 void ZonneplanTile::on_theme() {
-  // The bars use price colours; labels are refreshed by Tessera's theme-aware UI.
+  tessera::ui::set_color(title_, tessera::theme::INK);
+  tessera::ui::set_color(current_, tessera::theme::INK);
+  tessera::ui::set_color(stats_, tessera::theme::MUTED);
+  tessera::ui::set_color(average_, tessera::theme::MUTED);
+  if (now_marker_) {
+    lv_obj_set_style_bg_color(now_marker_, tessera::ui::color(tessera::theme::ACCENT), 0);
+  }
+  update_chart();
+  update_labels();
+  update_now_marker(static_cast<uint32_t>(tessera::epoch()));
 }
 
 }  // namespace esphome::zonneplan_prices
