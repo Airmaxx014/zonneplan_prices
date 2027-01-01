@@ -25,9 +25,9 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   show_stats_ = c.options["show_stats"] | true;
   show_average_ = c.options["show_average"] | true;
 
-  title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, lv_color_hex(0x202020));
+  title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, theme::INK);
   current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, lv_color_hex(0x202020));
-  stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, lv_color_hex(0x808080));
+  stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
   average_ = tessera::ui::label(c.parent, tessera::Font::BODY, lv_color_hex(0x808080));
 
   tessera::ui::set_text(title_, plugin_->text("title"));
@@ -225,10 +225,10 @@ void ZonneplanTile::on_tick(uint32_t epoch) {
 }
 
 void ZonneplanTile::on_theme() {
-  if (title_) lv_obj_set_style_text_color(title_, lv_color_hex(0x202020), 0);
-  if (current_) lv_obj_set_style_text_color(current_, lv_color_hex(0x202020), 0);
-  if (stats_) lv_obj_set_style_text_color(stats_, lv_color_hex(0x808080), 0);
-  if (average_) lv_obj_set_style_text_color(average_, lv_color_hex(0x808080), 0);
+  if (title_) tessera::ui::set_color(title_, theme::INK);
+  if (current_) tessera::ui::set_color(current_, theme::INK);
+  if (stats_) tessera::ui::set_color(stats_, theme::MUTED);
+  if (average_) tessera::ui::set_color(average_, theme::MUTED);
   if (now_marker_) {
     lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
   }
