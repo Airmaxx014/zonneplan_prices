@@ -26,9 +26,9 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   show_average_ = c.options["show_average"] | true;
 
   title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, theme::INK);
-  current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, lv_color_hex(0x202020));
+  current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, theme::INK);
   stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
-  average_ = tessera::ui::label(c.parent, tessera::Font::BODY, lv_color_hex(0x808080));
+  average_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
 
   tessera::ui::set_text(title_, plugin_->text("title"));
   lv_obj_set_pos(title_, 0, 0);
