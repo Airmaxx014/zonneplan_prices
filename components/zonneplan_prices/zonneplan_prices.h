@@ -12,12 +12,14 @@ class ZonneplanPrices : public Component, public tessera::Plugin {
 
 class ZonneplanTile : public tessera::Tile {
  public:
+  explicit ZonneplanTile(const tessera::Plugin *plugin);
   void create(const tessera::TileContext &context) override;
   void on_state(JsonObjectConst data) override;
   void on_tick(uint32_t epoch) override;
   void on_theme() override;
 
  private:
+  const tessera::Plugin *plugin_;
   static constexpr int MAX_BARS = 48;
 
   lv_obj_t *title_{nullptr};
