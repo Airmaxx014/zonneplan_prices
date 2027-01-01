@@ -3,7 +3,7 @@ id: zonneplan_prices
 version: 0.1.0
 api: "0.39"
 icon: chart-bar
-maintainer: your-github-name
+maintainer: Airmaxx014
 license: MIT
 stage: beta
 topics: [energy, money]
