@@ -27,7 +27,7 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   show_average_ = c.options["show_average"] | true;
 
   title_ = tessera::ui::label(c.parent, tessera::Font::TITLE, theme::INK);
-  current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, theme::INK);
+  current_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::INK);
   stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
   average_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
   selected_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::INK);
