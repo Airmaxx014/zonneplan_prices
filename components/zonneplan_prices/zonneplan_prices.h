@@ -43,7 +43,12 @@ class ZonneplanTile : public tessera::Tile {
   float current_price_{NAN};
   int chart_width_{0};
   int chart_height_{0};
+  int normal_chart_y_{0};
+  int normal_chart_height_{0};
+  bool chart_expanded_{false};
 
+  static void on_chart_event(lv_event_t *event);
+  void toggle_chart_size();
   void update_chart();
   void update_labels();
   void update_now_marker(uint32_t epoch);
