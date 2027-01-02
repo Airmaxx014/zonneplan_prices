@@ -98,7 +98,12 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
 
   const JsonArrayConst times = times_value.as<JsonArrayConst>();
   const JsonArrayConst values = prices_value.as<JsonArrayConst>();
-  if (times.isNull() || values.isNull() || times.size() == 0 || values.size() == 0) {
+  // Tessera's "epoch" field kind maps a wildcard path to its first value,
+  // while "numbers" preserves the whole list. Zonneplan's forecast is
+  // evenly spaced at 30-minute intervals, so expand the first epoch here.
+  const bool have_time_list = !times.isNull() && times.size() > 0;
+  const int64_t first_time = have_time_list ? times[0].as<int64_t>() : times_value.as<int64_t>();
+  if (values.isNull() || values.size() == 0 || first_time <= 0) {
     const char *wait = data["wait"] | data["x"]["wait"] | "";
     if (wait[0] != '\0') {
       char message[64];
@@ -112,19 +117,15 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
     return;
   }
 
-  const size_t total = std::min(times.size(), values.size());
-  start_time_ = times[0].as<int64_t>();
-  if (start_time_ <= 0) {
-    update_labels();
-    return;
-  }
+  const size_t total = have_time_list ? std::min(times.size(), values.size()) : values.size();
+  start_time_ = first_time;
 
   float sums[MAX_BARS] = {};
   int samples[MAX_BARS] = {};
   const int64_t now = tessera::epoch();
 
   for (size_t i = 0; i < total; ++i) {
-    const int64_t timestamp = times[i].as<int64_t>();
+    const int64_t timestamp = have_time_list ? times[i].as<int64_t>() : first_time + static_cast<int64_t>(i) * 1800;
     const float price = values[i].as<float>() / 10000000.0f;
     if (timestamp <= 0 || !std::isfinite(price)) continue;
 
