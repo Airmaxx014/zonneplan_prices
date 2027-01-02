@@ -41,13 +41,17 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   lv_obj_set_width(average_, c.width);
 
   const int chart_y = 135;
+  normal_chart_y_ = chart_y;
+  normal_chart_height_ = std::max(40, c.height - chart_y - 8);
   chart_width_ = c.width;
-  chart_height_ = std::max(40, c.height - chart_y - 8);
+  chart_height_ = normal_chart_height_;
   chart_ = lv_obj_create(c.parent);
   lv_obj_remove_style_all(chart_);
   lv_obj_set_pos(chart_, 0, chart_y);
   lv_obj_set_size(chart_, chart_width_, chart_height_);
   lv_obj_clear_flag(chart_, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(chart_, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(chart_, on_chart_event, LV_EVENT_CLICKED, this);
 
   now_marker_ = lv_obj_create(chart_);
   lv_obj_remove_style_all(now_marker_);
@@ -63,6 +67,35 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
     lv_obj_set_style_bg_opa(bars_[i], LV_OPA_COVER, 0);
     lv_obj_add_flag(bars_[i], LV_OBJ_FLAG_HIDDEN);
   }
+}
+
+void ZonneplanTile::on_chart_event(lv_event_t *event) {
+  auto *tile = static_cast<ZonneplanTile *>(lv_event_get_user_data(event));
+  if (tile != nullptr) tile->toggle_chart_size();
+}
+
+void ZonneplanTile::toggle_chart_size() {
+  chart_expanded_ = !chart_expanded_;
+  if (chart_expanded_) {
+    lv_obj_add_flag(title_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(current_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(stats_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(average_, LV_OBJ_FLAG_HIDDEN);
+    chart_width_ = lv_obj_get_width(lv_obj_get_parent(chart_));
+    chart_height_ = lv_obj_get_height(lv_obj_get_parent(chart_));
+    lv_obj_set_pos(chart_, 0, 0);
+  } else {
+    lv_obj_clear_flag(title_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clear_flag(current_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clear_flag(stats_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clear_flag(average_, LV_OBJ_FLAG_HIDDEN);
+    chart_width_ = lv_obj_get_width(lv_obj_get_parent(chart_));
+    chart_height_ = normal_chart_height_;
+    lv_obj_set_pos(chart_, 0, normal_chart_y_);
+  }
+  lv_obj_set_size(chart_, chart_width_, chart_height_);
+  update_chart();
+  update_now_marker(static_cast<uint32_t>(tessera::epoch()));
 }
 
 uint32_t ZonneplanTile::price_color(float price) const {
