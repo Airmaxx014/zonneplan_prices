@@ -171,7 +171,7 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
   const JsonArrayConst values = prices_value.as<JsonArrayConst>();
   // Tessera's "epoch" field kind maps a wildcard path to its first value,
   // while "numbers" preserves the whole list. Zonneplan's forecast is
-  // evenly spaced at 30-minute intervals, so expand the first epoch here.
+  // hourly, so expand the first epoch here.
   const bool have_time_list = !times.isNull() && times.size() > 0;
   const int64_t first_time = have_time_list ? times[0].as<int64_t>() : times_value.as<int64_t>();
   if (values.isNull() || values.size() == 0 || first_time <= 0) {
@@ -196,7 +196,7 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
   const int64_t now = tessera::epoch();
 
   for (size_t i = 0; i < total; ++i) {
-    const int64_t timestamp = have_time_list ? times[i].as<int64_t>() : first_time + static_cast<int64_t>(i) * 1800;
+    const int64_t timestamp = have_time_list ? times[i].as<int64_t>() : first_time + static_cast<int64_t>(i) * 3600;
     const float price = values[i].as<float>() / 10000000.0f;
     if (timestamp <= 0 || !std::isfinite(price)) continue;
 
