@@ -26,6 +26,7 @@ class ZonneplanTile : public tessera::Tile {
   lv_obj_t *current_{nullptr};
   lv_obj_t *stats_{nullptr};
   lv_obj_t *average_{nullptr};
+  lv_obj_t *selected_{nullptr};
   lv_obj_t *chart_{nullptr};
   lv_obj_t *now_marker_{nullptr};
   lv_obj_t *bars_[MAX_BARS]{};
@@ -46,8 +47,11 @@ class ZonneplanTile : public tessera::Tile {
   int normal_chart_y_{0};
   int normal_chart_height_{0};
   bool chart_expanded_{false};
+  int selected_index_{-1};
 
   static void on_chart_event(lv_event_t *event);
+  static void on_bar_event(lv_event_t *event);
+  void select_bar(int index);
   void toggle_chart_size();
   void update_chart();
   void update_labels();
