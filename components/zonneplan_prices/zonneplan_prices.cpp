@@ -83,17 +83,32 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
   average_price_ = 0.0f;
   current_price_ = NAN;
 
-  // Manifest fields are delivered at the root of the tile payload.
-  // Keep the attributes fallback for older Tessera payloads.
-  JsonVariantConst times_value = data["forecast_times"];
-  JsonVariantConst prices_value = data["forecast_prices"];
-  if (times_value.isNull()) times_value = data["attributes"]["forecast_times"];
-  if (prices_value.isNull()) prices_value = data["attributes"]["forecast_prices"];
+  // Entity fields are normally placed in attributes. Accept the other
+  // payload locations used by older/newer Tessera bridges as well.
+  JsonVariantConst times_value = data["attributes"]["forecast_times"].isNull()
+      ? data["forecast_times"] : data["attributes"]["forecast_times"];
+  JsonVariantConst prices_value = data["attributes"]["forecast_prices"].isNull()
+      ? data["forecast_prices"] : data["attributes"]["forecast_prices"];
+  if (times_value.isNull()) times_value = data["fields"]["forecast_times"];
+  if (prices_value.isNull()) prices_value = data["fields"]["forecast_prices"];
+  if (times_value.isNull()) times_value = data["x"]["attributes"]["forecast_times"];
+  if (prices_value.isNull()) prices_value = data["x"]["attributes"]["forecast_prices"];
+  if (times_value.isNull()) times_value = data["x"]["forecast_times"];
+  if (prices_value.isNull()) prices_value = data["x"]["forecast_prices"];
 
   const JsonArrayConst times = times_value.as<JsonArrayConst>();
   const JsonArrayConst values = prices_value.as<JsonArrayConst>();
   if (times.isNull() || values.isNull() || times.size() == 0 || values.size() == 0) {
-    update_labels();
+    const char *wait = data["wait"] | data["x"]["wait"] | "";
+    if (wait[0] != '\0') {
+      char message[64];
+      std::snprintf(message, sizeof(message), "Tessera: %s", wait);
+      tessera::ui::set_text(current_, message);
+      tessera::ui::set_text(stats_, "");
+      tessera::ui::set_text(average_, "");
+    } else {
+      update_labels();
+    }
     return;
   }
 
@@ -135,8 +150,12 @@ void ZonneplanTile::on_state(JsonObjectConst data) {
       prices_[i] = NAN;
     }
   }
-  if (sample_count > 0) average_price_ = sum / sample_count;
-  else minimum_ = maximum_ = 0.0f;
+  if (sample_count > 0) {
+    average_price_ = sum / sample_count;
+  } else {
+    count_ = 0;
+    minimum_ = maximum_ = 0.0f;
+  }
 
   update_chart();
   update_labels();
