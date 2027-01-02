@@ -94,6 +94,7 @@ void ZonneplanTile::toggle_chart_size() {
     lv_obj_set_pos(chart_, 0, normal_chart_y_);
   }
   lv_obj_set_size(chart_, chart_width_, chart_height_);
+  lv_obj_set_size(now_marker_, 2, chart_height_);
   update_chart();
   update_now_marker(static_cast<uint32_t>(tessera::epoch()));
 }
