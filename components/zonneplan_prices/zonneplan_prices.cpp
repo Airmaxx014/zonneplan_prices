@@ -320,6 +320,7 @@ void ZonneplanTile::on_theme() {
   if (current_) tessera::ui::set_color(current_, theme::INK);
   if (stats_) tessera::ui::set_color(stats_, theme::MUTED);
   if (average_) tessera::ui::set_color(average_, theme::MUTED);
+  if (selected_) tessera::ui::set_color(selected_, theme::INK);
   if (now_marker_) {
     lv_obj_set_style_bg_color(now_marker_, lv_color_hex(0x2196F3), 0);
   }
