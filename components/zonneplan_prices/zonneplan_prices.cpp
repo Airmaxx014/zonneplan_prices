@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 
 namespace esphome::zonneplan_prices {
 
@@ -29,6 +30,10 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   current_ = tessera::ui::label(c.parent, tessera::Font::VALUE, theme::INK);
   stats_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
   average_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::MUTED);
+  selected_ = tessera::ui::label(c.parent, tessera::Font::BODY, theme::INK);
+  tessera::ui::set_text(selected_, "Tik op een balk voor de prijs");
+  lv_obj_set_pos(selected_, 0, 125);
+  lv_obj_set_width(selected_, c.width);
 
   tessera::ui::set_text(title_, plugin_->text("title"));
   lv_obj_set_pos(title_, 0, 0);
@@ -40,7 +45,7 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
   lv_obj_set_pos(average_, 0, 100);
   lv_obj_set_width(average_, c.width);
 
-  const int chart_y = 135;
+  const int chart_y = 155;
   normal_chart_y_ = chart_y;
   normal_chart_height_ = std::max(40, c.height - chart_y - 8);
   chart_width_ = c.width;
@@ -66,12 +71,42 @@ void ZonneplanTile::create(const tessera::TileContext &c) {
     lv_obj_set_style_radius(bars_[i], 2, 0);
     lv_obj_set_style_bg_opa(bars_[i], LV_OPA_COVER, 0);
     lv_obj_add_flag(bars_[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(bars_[i], LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(bars_[i], on_bar_event, LV_EVENT_CLICKED, this);
+  }
+}
+
+void ZonneplanTile::on_bar_event(lv_event_t *event) {
+  auto *tile = static_cast<ZonneplanTile *>(lv_event_get_user_data(event));
+  lv_event_stop_bubbling(event);
+  if (tile == nullptr) return;
+  lv_obj_t *target = lv_event_get_target(event);
+  for (int i = 0; i < MAX_BARS; ++i) {
+    if (tile->bars_[i] == target) {
+      tile->select_bar(i);
+      break;
+    }
   }
 }
 
 void ZonneplanTile::on_chart_event(lv_event_t *event) {
   auto *tile = static_cast<ZonneplanTile *>(lv_event_get_user_data(event));
   if (tile != nullptr) tile->toggle_chart_size();
+}
+
+void ZonneplanTile::select_bar(int index) {
+  if (index < 0 || index >= count_ || !std::isfinite(prices_[index])) return;
+  selected_index_ = index;
+  const int64_t timestamp = start_time_ + static_cast<int64_t>(index) * 3600;
+  const time_t value = static_cast<time_t>(timestamp);
+  struct tm local_time{};
+  char time_buffer[32] = "";
+  if (localtime_r(&value, &local_time) != nullptr) {
+    std::snprintf(time_buffer, sizeof(time_buffer), "%02d:00-%02d:00", local_time.tm_hour, (local_time.tm_hour + 1) % 24);
+  }
+  char message[96];
+  std::snprintf(message, sizeof(message), "%s  EUR %.4f/kWh", time_buffer, prices_[index]);
+  tessera::ui::set_text(selected_, message);
 }
 
 void ZonneplanTile::toggle_chart_size() {
@@ -81,14 +116,16 @@ void ZonneplanTile::toggle_chart_size() {
     lv_obj_add_flag(current_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(stats_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(average_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_pos(selected_, 4, 4);
     chart_width_ = lv_obj_get_width(lv_obj_get_parent(chart_));
-    chart_height_ = lv_obj_get_height(lv_obj_get_parent(chart_));
-    lv_obj_set_pos(chart_, 0, 0);
+    chart_height_ = lv_obj_get_height(lv_obj_get_parent(chart_)) - 34;
+    lv_obj_set_pos(chart_, 0, 34);
   } else {
     lv_obj_clear_flag(title_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(current_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(stats_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(average_, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_pos(selected_, 0, 125);
     chart_width_ = lv_obj_get_width(lv_obj_get_parent(chart_));
     chart_height_ = normal_chart_height_;
     lv_obj_set_pos(chart_, 0, normal_chart_y_);
