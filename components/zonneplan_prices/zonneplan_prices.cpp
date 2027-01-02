@@ -80,7 +80,7 @@ void ZonneplanTile::on_bar_event(lv_event_t *event) {
   auto *tile = static_cast<ZonneplanTile *>(lv_event_get_user_data(event));
   lv_event_stop_bubbling(event);
   if (tile == nullptr) return;
-  lv_obj_t *target = lv_event_get_target(event);
+  lv_obj_t *target = static_cast<lv_obj_t *>(lv_event_get_target(event));
   for (int i = 0; i < MAX_BARS; ++i) {
     if (tile->bars_[i] == target) {
       tile->select_bar(i);
